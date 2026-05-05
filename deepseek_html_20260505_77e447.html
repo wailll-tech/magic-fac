@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="fr" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="theme-color" content="#FF6B00">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Magic Fac">
+    <meta name="description" content="Système de facturation moderne">
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <title>Magic Fac</title>
+</head>
+<body>
+    <div id="app">
+        <!-- Header -->
+        <header class="app-header">
+            <button id="menuToggle" class="icon-btn" aria-label="Menu">
+                <span class="icon-menu">☰</span>
+            </button>
+            <h1 class="app-logo">Magic Fac</h1>
+            <div class="header-actions">
+                <button id="langToggle" class="lang-btn" aria-label="Changer la langue">
+                    <span id="langDisplay">AR</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation Drawer -->
+        <nav id="drawer" class="drawer">
+            <div class="drawer-backdrop" id="drawerBackdrop"></div>
+            <div class="drawer-content">
+                <div class="drawer-header">
+                    <span class="drawer-title" data-translate="menu">Menu</span>
+                    <button id="closeDrawer" class="icon-btn">✕</button>
+                </div>
+                <button class="drawer-item active" data-view="pos" id="navPos">
+                    <span class="drawer-icon">🛒</span>
+                    <span data-translate="pos">Point de vente</span>
+                </button>
+                <button class="drawer-item" data-view="products" id="navProducts">
+                    <span class="drawer-icon">📦</span>
+                    <span data-translate="products">Produits</span>
+                </button>
+                <button class="drawer-item" data-view="reports" id="navReports">
+                    <span class="drawer-icon">📊</span>
+                    <span data-translate="reports">Rapports</span>
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Views Container -->
+        <main class="main-content">
+            <!-- POS View -->
+            <div id="posView" class="view active">
+                <!-- Search & Scan -->
+                <div class="pos-search-row">
+                    <div class="search-input-group">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="productSearchInput" class="search-field" placeholder="Rechercher un produit..." data-translate-placeholder="searchPlaceholder">
+                        <button id="clearSearchBtn" class="clear-btn hidden">✕</button>
+                    </div>
+                    <button id="openScannerBtn" class="scan-btn" aria-label="Scanner">
+                        <span>📷</span>
+                    </button>
+                </div>
+
+                <!-- Product Grid -->
+                <div class="product-grid" id="productGridContainer">
+                    <div class="empty-state" id="noProductHint">
+                        <div class="empty-icon">🛍️</div>
+                        <p data-translate="noProducts">Aucun produit disponible</p>
+                        <small data-translate="addFromProducts">Ajoutez des produits depuis l'onglet Produits</small>
+                    </div>
+                </div>
+
+                <!-- Cart Panel -->
+                <div class="cart-panel" id="cartPanel">
+                    <div class="cart-header">
+                        <h3 data-translate="cart">Panier</h3>
+                        <span class="cart-badge" id="cartItemCount">0</span>
+                    </div>
+                    <div class="cart-items" id="cartItemsContainer">
+                        <div class="cart-empty" id="cartEmptyHint">
+                            <span data-translate="cartEmpty">Le panier est vide</span>
+                        </div>
+                    </div>
+                    <div class="cart-footer">
+                        <div class="cart-total">
+                            <span data-translate="total">Total</span>
+                            <strong id="cartTotalDisplay">0 DZD</strong>
+                        </div>
+                        <button id="checkoutButton" class="checkout-btn" disabled>
+                            <span data-translate="checkout">Payer</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Products Management View -->
+            <div id="productsView" class="view">
+                <div class="view-header">
+                    <h2 data-translate="productManagement">Gestion des produits</h2>
+                    <button id="addProductBtn" class="btn-primary">
+                        <span>+</span> <span data-translate="addProduct">Ajouter</span>
+                    </button>
+                </div>
+                <div class="search-input-group" style="margin: 1rem;">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="productListSearch" class="search-field" placeholder="Filtrer les produits...">
+                    <button id="clearListSearchBtn" class="clear-btn hidden">✕</button>
+                </div>
+                <div class="product-list" id="productsListContainer">
+                    <div class="empty-state" id="noProductsHint">
+                        <div class="empty-icon">📦</div>
+                        <p data-translate="noProducts">Aucun produit enregistré</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Reports View -->
+            <div id="reportsView" class="view">
+                <div class="view-header">
+                    <h2 data-translate="dailySales">Rapport journalier</h2>
+                </div>
+                <div class="report-controls">
+                    <input type="date" id="reportDateInput" class="date-picker">
+                    <button id="refreshReportBtn" class="icon-btn">↻</button>
+                </div>
+                <div class="report-cards">
+                    <div class="stat-card">
+                        <span class="stat-label" data-translate="transactions">Transactions</span>
+                        <span class="stat-value" id="reportTransactionCount">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label" data-translate="totalRevenue">Revenu total</span>
+                        <span class="stat-value" id="reportTotalRevenue">0 DZD</span>
+                    </div>
+                </div>
+                <div class="report-list" id="reportTransactionsList">
+                    <div class="empty-state" id="noReportHint">
+                        <div class="empty-icon">📋</div>
+                        <p data-translate="noSales">Aucune vente pour cette date</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Scanner Modal -->
+        <div id="scannerModal" class="modal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3 data-translate="scanBarcode">Scanner un code-barres</h3>
+                    <button class="icon-btn close-modal">✕</button>
+                </div>
+                <div id="reader" class="scanner-container"></div>
+                <div class="manual-entry">
+                    <input type="text" id="manualBarcodeInput" class="search-field" placeholder="Code-barres manuel...">
+                    <button id="submitManualBarcode" class="btn-primary" data-translate="addToCart">Ajouter</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Form Modal -->
+        <div id="productFormModal" class="modal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-dialog">
+                <div class="modal-header">
+                    <h3 id="productFormTitle" data-translate="addProduct">Ajouter un produit</h3>
+                    <button class="icon-btn close-modal">✕</button>
+                </div>
+                <form id="productForm">
+                    <input type="hidden" id="editProductId">
+                    <div class="form-row">
+                        <label data-translate="nameFr">Nom (Français)</label>
+                        <input type="text" id="nameFrInput" required placeholder="Ex: Cafe au lait">
+                    </div>
+                    <div class="form-row">
+                        <label data-translate="nameAr">Nom (Arabe)</label>
+                        <input type="text" id="nameArInput" required placeholder="قهوة بالحليب">
+                    </div>
+                    <div class="form-row">
+                        <label data-translate="price">Prix (DZD)</label>
+                        <input type="number" id="priceInput" required min="1" step="0.01" placeholder="1200">
+                    </div>
+                    <div class="form-row">
+                        <label data-translate="barcode">Code-barres</label>
+                        <input type="text" id="barcodeInput" placeholder="Optionnel">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" id="cancelProductBtn" class="btn-secondary" data-translate="cancel">Annuler</button>
+                        <button type="submit" class="btn-primary" data-translate="save">Enregistrer</button>
+                    </div>
+                </form>
+                <button id="deleteProductBtn" class="btn-danger hidden" data-translate="deleteProduct">Supprimer ce produit</button>
+            </div>
+        </div>
+
+        <!-- Receipt Modal -->
+        <div id="receiptModal" class="modal">
+            <div class="modal-backdrop"></div>
+            <div class="modal-dialog receipt-dialog">
+                <div class="modal-header">
+                    <h3 data-translate="receipt">Reçu</h3>
+                    <button class="icon-btn close-modal no-print">✕</button>
+                </div>
+                <div id="receiptContent" class="receipt-body"></div>
+                <div class="receipt-actions no-print">
+                    <button id="printReceiptBtn" class="btn-primary"><span>🖨️</span> <span data-translate="print">Imprimer</span></button>
+                    <button class="btn-secondary close-modal" data-translate="close">Fermer</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="toast" class="toast hidden"></div>
+    </div>
+
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
